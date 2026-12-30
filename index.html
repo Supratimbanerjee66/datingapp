@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Will You Go On A Date With Me? 🌸</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Georgia, serif;
+      background: #f2dde4;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .floating-heart {
+      position: fixed;
+      color: #c9677a;
+      font-size: 14px;
+      opacity: 0.45;
+      pointer-events: none;
+      animation: floatHeart 6s ease-in-out infinite;
+    }
+    @keyframes floatHeart {
+      0%, 100% { transform: translateY(0) rotate(-10deg); opacity: 0.35; }
+      50%       { transform: translateY(-22px) rotate(10deg); opacity: 0.65; }
+    }
+
+    body.confetti {
+      background-image:
+        radial-gradient(circle, #f5b8cd 2px, transparent 2px),
+        radial-gradient(circle, #c9a8d4 2px, transparent 2px),
+        radial-gradient(circle, #f5c842 2px, transparent 2px),
+        radial-gradient(circle, #7ec8c8 2px, transparent 2px);
+      background-size: 80px 80px, 120px 120px, 60px 60px, 100px 100px;
+      background-position: 10px 10px, 40px 40px, 70px 20px, 20px 70px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 22px;
+      padding: 44px 40px;
+      max-width: 430px;
+      width: 92vw;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+      display: none;
+    }
+    .card.active { display: block; }
+
+    .avatar {
+      width: 110px;
+      height: 110px;
+      border-radius: 14px;
+      object-fit: cover;
+      margin-bottom: 20px;
+    }
+
+    .s1-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #222;
+      line-height: 1.45;
+      margin-bottom: 36px;
+    }
+
+    /* YES button — static, centered */
+    .btn-yes {
+      background: #d4698a;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 14px 38px;
+      font-size: 15px;
+      font-family: Georgia, serif;
+      cursor: pointer;
+      transition: background 0.2s;
+      position: relative;
+      z-index: 2;
+    }
+    .btn-yes:hover { background: #bc5577; }
+
+    /* NO button — fixed over full viewport, runs away */
+    #noBtn {
+      background: #b09ac0;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 14px 28px;
+      font-size: 15px;
+      font-family: Georgia, serif;
+      cursor: pointer;
+      position: fixed;
+      white-space: nowrap;
+      z-index: 9999;
+      transition: left 0.08s ease, top 0.08s ease;
+      display: none;
+    }
+
+    .big-emoji { font-size: 56px; display: block; margin-bottom: 16px; }
+
+    .surprised-title {
+      font-size: 23px;
+      font-weight: 900;
+      color: #222;
+      text-transform: uppercase;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+
+    .sub-text {
+      font-size: 13px;
+      color: #999;
+      font-style: italic;
+      margin-bottom: 28px;
+    }
+
+    .screen3-icon { font-size: 38px; margin-bottom: 10px; display: block; }
+
+    .s3-title {
+      font-size: 23px;
+      font-weight: 700;
+      color: #222;
+      margin-bottom: 22px;
+    }
+
+    label {
+      display: block;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 700;
+      color: #444;
+      margin-bottom: 6px;
+      margin-top: 16px;
+    }
+
+    input[type="date"], select {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid #ddd;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: Georgia, serif;
+      color: #333;
+      background: white;
+    }
+    input[type="date"]:focus, select:focus { outline: none; border-color: #d4698a; }
+
+    .btn-pink-wide {
+      width: 100%;
+      background: #d4468a;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 16px;
+      font-size: 15px;
+      font-family: Georgia, serif;
+      cursor: pointer;
+      margin-top: 24px;
+      transition: background 0.2s;
+    }
+    .btn-pink-wide:hover { background: #b83577; }
+    .btn-pink-wide:disabled { background: #e8aac8; cursor: default; }
+
+    .food-heading { font-size: 22px; font-weight: 700; color: #222; margin-bottom: 4px; }
+    .food-sub { font-size: 13px; color: #bbb; margin-bottom: 18px; }
+
+    .food-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .food-card {
+      border: 1.5px solid #eee;
+      border-radius: 14px;
+      padding: 18px 10px 14px;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .food-card:hover    { border-color: #d4698a; background: #fff5f8; }
+    .food-card.selected { border: 2px solid #d4698a; background: #fff0f4; }
+
+    .food-emoji { font-size: 30px; display: block; margin-bottom: 6px; }
+    .food-name  { font-size: 13px; color: #444; }
+
+    .final-icon { font-size: 44px; display: block; margin-bottom: 14px; }
+
+    .final-title {
+      font-size: 21px;
+      font-weight: 700;
+      color: #222;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .final-sub {
+      font-size: 12.5px;
+      color: #aaa;
+      font-style: italic;
+      margin-bottom: 22px;
+      line-height: 1.6;
+    }
+
+    .summary-row {
+      background: #fff0f5;
+      border-radius: 10px;
+      padding: 12px 16px;
+      text-align: left;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: #555;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .summary-label { color: #b06080; font-weight: 700; font-size: 13px; min-width: 64px; }
+
+    .hearts-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      font-size: 16px;
+      color: #d4698a;
+      margin-top: 16px;
+    }
+
+    /* Admin panel */
+    #adminPanel {
+      display: none;
+      width: 100%;
+      max-width: 600px;
+      padding: 20px;
+      z-index: 2;
+    }
+
+    .admin-header {
+      background: #222;
+      color: white;
+      padding: 16px 20px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .admin-header h2 { font-size: 15px; font-weight: 600; font-family: sans-serif; }
+
+    .back-btn {
+      background: white;
+      color: #222;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: sans-serif;
+    }
+
+    .response-card {
+      background: white;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      border: 1px solid #eee;
+    }
+    .response-card h3 { font-size: 12px; color: #bbb; margin-bottom: 10px; font-weight: 400; font-family: sans-serif; }
+    .resp-row { display: flex; gap: 24px; flex-wrap: wrap; }
+    .resp-item { font-size: 14px; color: #444; font-family: sans-serif; }
+    .resp-item strong { display: block; font-size: 10px; color: #d4698a; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 2px; }
+
+    .no-responses { text-align: center; color: #bbb; font-size: 14px; padding: 60px 20px; font-style: italic; font-family: sans-serif; }
+
+    .clear-btn {
+      background: #fee; color: #c00; border: 1px solid #fcc;
+      border-radius: 8px; padding: 7px 14px; font-size: 12px;
+      cursor: pointer; font-family: sans-serif; margin-left: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="floating-heart" style="top:7%;left:4%;animation-delay:0s">♥</div>
+  <div class="floating-heart" style="top:18%;left:89%;animation-delay:1s">♥</div>
+  <div class="floating-heart" style="top:68%;left:8%;animation-delay:2s">♥</div>
+  <div class="floating-heart" style="top:82%;left:82%;animation-delay:0.5s">♥</div>
+  <div class="floating-heart" style="top:50%;left:2%;animation-delay:3s">♥</div>
+  <div class="floating-heart" style="top:38%;left:94%;animation-delay:1.8s">♥</div>
+  <div class="floating-heart" style="top:90%;left:45%;animation-delay:2.5s">♥</div>
+
+  <!-- NO button — floats over full page -->
+  <button id="noBtn" onmouseenter="runAway()" ontouchstart="runAway()">no 🐾</button>
+
+  <!-- SCREEN 1 -->
+  <div class="card active" id="screen1">
+    <img class="avatar"
+      src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Cute_dog.jpg/320px-Cute_dog.jpg"
+      onerror="this.style.display='none'" alt="cute pup" />
+    <div class="s1-title">🌸 Will you go on a date with me? 🌸</div>
+    <button class="btn-yes" onclick="sayYes()">YES ♥</button>
+  </div>
+
+  <!-- SCREEN 2 -->
+  <div class="card" id="screen2">
+    <span class="big-emoji">😭</span>
+    <div class="surprised-title">WAIT YOU ACTUALLY SAID YES?? 😭</div>
+    <p class="sub-text">I was so ready for you to say no 😅</p>
+    <button class="btn-yes" style="padding:14px 40px" onclick="showScreen('screen3')">okay okay! →</button>
+  </div>
+
+  <!-- SCREEN 3 -->
+  <div class="card" id="screen3">
+    <span class="screen3-icon">📅🐾</span>
+    <div class="s3-title">So... when are you free?</div>
+    <label>Pick a Day 📅</label>
+    <input type="date" id="datePick" oninput="checkDateForm()" />
+    <label>What Time? ⏰</label>
+    <select id="timePick" onchange="checkDateForm()">
+      <option value="">Select a time...</option>
+      <option>12:00 PM</option><option>12:30 PM</option>
+      <option>1:00 PM</option><option>1:30 PM</option>
+      <option>2:00 PM</option><option>2:30 PM</option>
+      <option>3:00 PM</option><option>3:30 PM</option>
+      <option>4:00 PM</option><option>4:30 PM</option>
+      <option>5:00 PM</option><option>5:30 PM</option>
+      <option>6:00 PM</option><option>6:30 PM</option>
+      <option>7:00 PM</option><option>7:30 PM</option>
+      <option>8:00 PM</option><option>8:30 PM</option>
+      <option>9:00 PM</option>
+    </select>
+    <button class="btn-pink-wide" id="setDateBtn" disabled onclick="confirmDate()">set the date! ♥</button>
+  </div>
+
+  <!-- SCREEN 4 -->
+  <div class="card" id="screen4">
+    <div class="food-heading">What are we feeling? 🍽✨</div>
+    <p class="food-sub">pick your vibe</p>
+    <div class="food-grid">
+      <div class="food-card" onclick="pickFood(this,'Pizza 🍕')"><span class="food-emoji">🍕</span><span class="food-name">Pizza</span></div>
+      <div class="food-card" onclick="pickFood(this,'Sushi 🍣')"><span class="food-emoji">🍣</span><span class="food-name">Sushi</span></div>
+      <div class="food-card" onclick="pickFood(this,'Burgers 🍔')"><span class="food-emoji">🍔</span><span class="food-name">Burgers</span></div>
+      <div class="food-card" onclick="pickFood(this,'Pasta 🍝')"><span class="food-emoji">🍝</span><span class="food-name">Pasta</span></div>
+      <div class="food-card" onclick="pickFood(this,'Tacos 🌮')"><span class="food-emoji">🌮</span><span class="food-name">Tacos</span></div>
+      <div class="food-card" onclick="pickFood(this,'Ramen 🍜')"><span class="food-emoji">🍜</span><span class="food-name">Ramen</span></div>
+    </div>
+  </div>
+
+  <!-- SCREEN FINAL -->
+  <div class="card" id="screenFinal">
+    <span class="final-icon">🚗💨</span>
+    <div class="final-title">glad you didn't say no.<br>be ready by 6, I'm coming to get you 🚗</div>
+    <p class="final-sub">P.S. normal people text. I made a website on love, during lunch, for you. no big deal.</p>
+    <div class="summary-row"><span class="summary-label">📅 Date</span><span id="sumDate">—</span></div>
+    <div class="summary-row"><span class="summary-label">⏰ Time</span><span id="sumTime">—</span></div>
+    <div class="summary-row"><span class="summary-label">🍽 Food</span><span id="sumFood">—</span></div>
+    <div class="hearts-row">♥ ♥ ♥ ♥ ♥</div>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div id="adminPanel">
+    <div class="admin-header">
+      <h2>💌 Admin — Date Responses</h2>
+      <div>
+        <button class="back-btn" onclick="closeAdmin()">← Back</button>
+        <button class="clear-btn" onclick="clearResponses()">Clear all</button>
+      </div>
+    </div>
+    <div id="responseList"></div>
+  </div>
+
+  <script>
+    const state = { date: '', time: '', food: '' };
+    /* ── Position NO button initially ── */
+    window.addEventListener('DOMContentLoaded', () => {
+      placeNoBtn();
+    });
+
+    function placeNoBtn() {
+      const btn = document.getElementById('noBtn');
+      btn.style.display = 'block';
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const bw = btn.offsetWidth || 110;
+      const bh = btn.offsetHeight || 50;
+      // Start near the YES button area but to the right
+      btn.style.left = Math.min(vw / 2 + 30, vw - bw - 20) + 'px';
+      btn.style.top  = Math.min(vh / 2 + 10, vh - bh - 20) + 'px';
+    }
+
+    function runAway() {
+      const btn = document.getElementById('noBtn');
+      const bw  = btn.offsetWidth;
+      const bh  = btn.offsetHeight;
+      const vw  = window.innerWidth;
+      const vh  = window.innerHeight;
+      const margin = 12;
+
+      let nx, ny, attempts = 0;
+      do {
+        nx = margin + Math.random() * (vw - bw - margin * 2);
+        ny = margin + Math.random() * (vh - bh - margin * 2);
+        attempts++;
+      } while (attempts < 10 && Math.abs(nx - parseFloat(btn.style.left)) < 80 && Math.abs(ny - parseFloat(btn.style.top)) < 80);
+
+      btn.style.left = nx + 'px';
+      btn.style.top  = ny + 'px';
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+      const el = document.getElementById(id);
+      if (el) el.classList.add('active');
+      if (id === 'screenFinal') document.body.classList.add('confetti');
+      else document.body.classList.remove('confetti');
+
+      // Hide NO button on all screens except screen1
+      document.getElementById('noBtn').style.display = (id === 'screen1') ? 'block' : 'none';
+    }
+
+    function sayYes() {
+      showScreen('screen2');
+    }
+
+    function checkDateForm() {
+      const d = document.getElementById('datePick').value;
+      const t = document.getElementById('timePick').value;
+      document.getElementById('setDateBtn').disabled = !(d && t);
+    }
+
+    function confirmDate() {
+      state.date = document.getElementById('datePick').value;
+      state.time = document.getElementById('timePick').value;
+      showScreen('screen4');
+    }
+
+    function pickFood(el, food) {
+      state.food = food;
+      document.querySelectorAll('.food-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      setTimeout(showFinal, 380);
+    }
+
+    function showFinal() {
+      showScreen('screenFinal');
+      const d = state.date
+        ? new Date(state.date + 'T12:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
+        : '—';
+      document.getElementById('sumDate').textContent = d;
+      document.getElementById('sumTime').textContent = state.time || '—';
+      document.getElementById('sumFood').textContent = state.food || '—';
+
+      const entry = { date: state.date, time: state.time, food: state.food, submitted: new Date().toISOString() };
+      const all = JSON.parse(localStorage.getItem('dateResponses') || '[]');
+      all.unshift(entry);
+      localStorage.setItem('dateResponses', JSON.stringify(all));
+    }
+
+    /* ── Hidden admin: press "A" key on final screen ── */
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'a' || e.key === 'A') {
+        const finalVisible = document.getElementById('screenFinal').classList.contains('active');
+        if (finalVisible) openAdmin();
+      }
+    });
+
+    function openAdmin() {
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+      document.getElementById('adminPanel').style.display = 'block';
+      document.body.classList.remove('confetti');
+      renderResponses();
+    }
+
+    function closeAdmin() {
+      document.getElementById('adminPanel').style.display = 'none';
+      showScreen('screenFinal');
+    }
+
+    function clearResponses() {
+      if (confirm('Clear all saved responses?')) {
+        localStorage.removeItem('dateResponses');
+        renderResponses();
+      }
+    }
+
+    function renderResponses() {
+      const all  = JSON.parse(localStorage.getItem('dateResponses') || '[]');
+      const list = document.getElementById('responseList');
+      if (!all.length) {
+        list.innerHTML = '<div class="no-responses">No responses yet. 🌸<br>Share the link and wait!</div>';
+        return;
+      }
+      list.innerHTML = all.map((r, i) => {
+        const d   = r.date ? new Date(r.date + 'T12:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+        const sub = r.submitted ? new Date(r.submitted).toLocaleString('en-IN') : '—';
+        return `<div class="response-card">
+          <h3>Response #${all.length - i} &nbsp;·&nbsp; ${sub}</h3>
+          <div class="resp-row">
+            <div class="resp-item"><strong>Date</strong>${d}</div>
+            <div class="resp-item"><strong>Time</strong>${r.time || '—'}</div>
+            <div class="resp-item"><strong>Food</strong>${r.food || '—'}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
